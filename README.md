@@ -1,78 +1,69 @@
 # MAGIC CREATIONS — Digital Invitations
 
-MAGIC CREATIONS is an original Sri Lankan digital-invitation website and dashboard prototype.
+MAGIC CREATIONS is a Sri Lankan digital-invitation platform project. This repository contains the public website prototype, customer dashboard and invitation workspace source, real HTML invitation designs, and Supabase integration/backend source.
 
 ## Public links
 
-- Website: https://dgdammika585-sys.github.io/Magic-creation/
-- Main dashboard / My Invitations: https://dgdammika585-sys.github.io/Magic-creation/dashboard.html
-- Nil Manel Heritage full invitation preview: https://dgdammika585-sys.github.io/Magic-creation/professional-invitation-preview.html
+- Current public GitHub Pages URL (may serve the older `main` branch): https://dgdammika585-sys.github.io/Magic-creation/
+- Development repository: https://github.com/dgdammika585-sys/Magic-creation
+- Development branch: `ceo/project-completion-2026-11-18`
+- Platform completion pull request: https://github.com/dgdammika585-sys/Magic-creation/pull/1
 
-## Main dashboard — one-page flow
+**Release warning:** The development branch has not been merged. The public GitHub Pages URL is not confirmed to serve this branch. Do not use it as a production customer platform or store confidential guest/customer data until the release gates below are completed.
 
-- First-visit onboarding state for a new customer with no invitations
-- My Invitations list with All, Live and Draft filters when events exist
-- Create a new invitation using event name, event type, date, time and venue
-- Invitation cards with Preview, Open dashboard, and local Publish / Unpublish status actions
-- Upcoming Event and Recent RSVPs panels
-- Four-step How it works guide and original suggested templates
-- Dashboard, Templates, Billing and Guide navigation
-- Opening an event displays its event workspace inside the same dashboard page; the return button brings the user back to My Invitations without navigating away
+## What is present in the development source
 
-## Individual event workspace
+- Sinhala/English public marketing page and WhatsApp enquiry links.
+- Customer login and dashboard source.
+- Event workspace and invitation editor source.
+- A library of actual HTML invitation templates with full-page previews (not just static template cards).
+- Supabase authentication and owner-scoped invitation cloud-save integration source.
+- Public invitation slug resolver for the `/i/{slug}` route and sanitized published invitation data.
+- Owner media upload source for the existing public invitation-media bucket.
+- Guest Management, RSVP, guest-token, Guest Book and Guest Gallery-related source and database work.
 
-- Event overview and editable event details
-- Original template gallery and live invitation editor preview
-- Guest list: add guests, update RSVP statuses, assign tables, export / import CSV
-- WhatsApp shortcut for inviting a guest with a phone number
-- Event agenda, seating tables, local guest gallery, sample guestbook and budget tracker
-- Sample invitation link and public invitation preview with countdown, agenda, venue directions, optional video/audio URLs, approved sample wishes and WhatsApp RSVP buttons
+These are source-code capabilities, not a statement that every feature is deployed or production-tested. Some pages may still use sample/local data until the relevant backend services and real-user tests are complete.
 
-## Secure Guest Search and RSVP backend foundation
+## Current release status — 20 December 2026
 
-The repository now includes:
-- `supabase/migrations/202611060001_guest_tokens_rsvp.sql` — hashed personal guest tokens, table capacity enforcement, token issuance, guest-table assignment and an idempotent RSVP history writer.
-- `supabase/functions/guest-lookup` — validates a personal token and returns only that guest's permitted details.
-- `supabase/functions/guest-rsvp` — validates a personal token and records Accept / Decline through a server-side database function.
-- `SUPABASE-GUEST-INTEGRATION.md` — deployment and verification steps.
+- PR #1 is open and not merged. The latest checked head was `957ad3d7595016aed7a610983ff50a4aa93907f8`.
+- The PR contains 183 commits and 70 changed files at the latest check.
+- GitHub reports the PR as mergeable, but no successful GitHub Actions checks/workflow runs were returned in the latest check.
+- Cloudflare preview builds repeatedly reported **Failed**, including the build associated with commit `957ad3d`. The exact Cloudflare build error has not been retrieved, so the immediate cause is not confirmed.
+- The branch has no root `package.json`, `wrangler.toml`, or `wrangler.jsonc`. The previous reported command `npx wrangler deploy` therefore has no repository Wrangler configuration to read.
+- The Supabase project connected to this source was last checked as `INACTIVE`; database operations and Edge Function deployment must wait until the project is active and verified.
+- Browser end-to-end, cross-account, mobile, public-link, upload/playback and full customer-journey tests remain outstanding.
 
-**Not live yet:** These backend files have not been applied to a Supabase project or deployed. The existing GitHub Pages event workspace still stores customer event and guest data in browser localStorage. Organizer login, cloud data migration, token issue buttons in Guest Management, and automatic dashboard RSVP synchronization are still pending. Do not use the current prototype links for confidential guest data.
+## Important incomplete features and safety limits
 
-## Important limitations
+- Guest Gallery is not production-ready. Private bucket/policies, verified guest upload service, guest QR/mobile verification, workspace wiring and end-to-end tests remain outstanding.
+- Guest Book moderation and RSVP dashboard synchronization need full live verification.
+- Orders, payment processing and protected admin workflows are not complete production services.
+- The existing invitation media bucket is public. Do not use it for private guest photos or confidential files.
+- Guest token lookup rate limiting and RSVP idempotency improvements have design proposals only; they are not applied database migrations.
+- Supabase migrations in the repository are not proof that the live project has the same schema. Verify migration history and schema before applying anything.
+- The browser client must contain only a publishable key. Never commit a Supabase secret/service-role key or expose it to browser code.
+- Do not merge, deploy, change production settings, create billable resources, apply database migrations, or change secrets without the project owner's explicit approval.
 
-This is a static GitHub Pages prototype, not the finished production platform.
+## Hosting decision required
 
-- There is no secure customer registration, login or account profile system yet. The profile badge shown in the dashboard is visual only.
-- Workspace records are stored in the current browser's local storage only; they do not sync across devices or customers.
-- Publish / Unpublish changes a local prototype status; it does not securely publish data to a cloud backend.
-- Generated sample invitation URLs contain encoded event details. Anyone who obtains a link may be able to read those details; do not place confidential information in these samples.
-- WhatsApp RSVP links open a pre-filled message. They do not automatically save guest responses to the dashboard.
-- Gallery images are stored in the current browser only; public guest uploads and secure cloud media storage are not connected.
-- Video and music fields accept URLs; the application does not upload or transcode media.
-- Online payments, production orders and a protected administrator backend are not connected.
+The repository contains a static website plus private development and backend material. Do not publish the repository root wholesale as static assets.
 
-## Source structure
+Choose and verify one hosting path before release:
 
-- index.html — public website and invitation design collection
-- dashboard.html — main My Invitations dashboard, onboarding, Templates, Billing, Guide and the embedded event-workspace view
-- event-workspace.html — the event planner/editor rendered inside the dashboard frame
-- supabase-schema.sql and SUPABASE-SETUP.md — starter schema and manual setup notes for a future backend
+1. **GitHub Pages:** confirm the Pages source branch/folder, merge only after review, then verify the actual deployed pages and routes.
+2. **Cloudflare Workers static assets:** create a dedicated public output directory containing only required public assets, exclude docs/backend/SQL/secrets, add a current Wrangler static-assets configuration, and pass preview/security checks before production rollout.
 
-## Suggested production roadmap
+Do not guess a Wrangler configuration or move the whole repository into a public output directory.
 
-1. Connect customer authentication and a cloud database.
-2. Implement event ownership and private access-control rules.
-3. Publish invitation URLs backed by database records rather than encoded private details.
-4. Save guest RSVP submissions and show them in the correct dashboard.
-5. Add secure media storage, QR guest uploads and moderation.
-6. Finish protected admin, order and payment workflows.
-7. Test permissions, mobile layouts, performance, backups and deployment end to end.
+## Local preview
 
+Serve the development branch with a local static HTTP server (not `file://`) so ES modules, relative assets and routes work. Open `index.html`, then test the template library, login, dashboard and workspace. A real published invitation and active backend are required to verify a public `/i/{slug}` link.
 
-### Nil Manel Heritage preview
+## Support
 
-- The Template Gallery in the event workspace now labels the video-inspired Sinhala design as **Nil Manel Heritage**. Its full-preview action opens `professional-invitation-preview.html` and passes the current event names, date, time, venue, address and family names.
-- The standalone page is retained as a static design sample. The Template Gallery's full preview now opens the event-workspace invitation renderer with the selected event's current details, uploaded hero/story/gallery media, agenda, family information and Invitation Layout settings. Personal guest links show only the invited guest name and, when the organizer has enabled table display and the guest is accepted, that guest's assigned table. RSVP accept/decline actions open a prefilled WhatsApp message to the host; they do not automatically update the dashboard. The Add to Calendar button downloads an `.ics` calendar file. Global guest-name lookup and automatic RSVP synchronization still require the secure database/API integration.
+WhatsApp enquiries: +94 75 957 9143
 
+---
 
-**Guest-link privacy note:** Current GitHub Pages links are static client-side previews. Guest-specific values are included in the invitation link payload and are not encrypted or protected by a server. Do not include confidential guest details in these prototype links. Production guest lookup, seating access and RSVP storage must be implemented with server-validated, unguessable guest tokens and database access policies before public launch.
+This README distinguishes source implementation from verified deployment. Update the release status only after checking the live GitHub, hosting and Supabase state.
