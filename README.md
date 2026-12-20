@@ -26,9 +26,9 @@ These are source-code capabilities, not a statement that every feature is deploy
 
 ## Current release status — 20 December 2026
 
-- PR #1 is open and not merged. The latest checked head was `957ad3d7595016aed7a610983ff50a4aa93907f8`.
-- The PR contains 183 commits and 70 changed files at the latest check.
-- GitHub reports the PR as mergeable, but no successful GitHub Actions checks/workflow runs were returned in the latest check.
+- PR #1 is open and not merged; GitHub reported it as mergeable during the 20 December audit.
+- The PR has received additional documentation-only commits during the audit; check the live PR for the current head SHA and file/commit totals.
+- The latest queried commit-status and workflow-run lists were empty. No successful automated build/test is established.
 - Cloudflare preview builds repeatedly reported **Failed**, including the build associated with commit `957ad3d`. The exact Cloudflare build error has not been retrieved, so the immediate cause is not confirmed.
 - The branch has no root `package.json`, `wrangler.toml`, or `wrangler.jsonc`. The previous reported command `npx wrangler deploy` therefore has no repository Wrangler configuration to read.
 - The Supabase project connected to this source was last checked as `INACTIVE`; database operations and Edge Function deployment must wait until the project is active and verified.
