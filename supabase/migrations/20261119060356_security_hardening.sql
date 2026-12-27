@@ -139,6 +139,10 @@ declare
   v_guest_count integer;
   v_status text;
   v_attempts integer;
+  v_inserted integer;
+  v_existing_invitation_id uuid;
+  v_existing_guest_id uuid;
+  v_existing_response text;
 begin
   if p_token_hash !~ '^[0-9a-f]{64}$'
      or p_response not in ('attending','not_attending')
@@ -186,12 +190,34 @@ begin
     p_request_id, v_invitation_id, v_guest_id, p_response
   ) on conflict (request_id) do nothing;
 
-  if not found then
+  get diagnostics v_inserted = row_count;
+
+  if v_inserted = 0 then
+    select e.invitation_id, e.guest_id, e.response
+      into v_existing_invitation_id, v_existing_guest_id, v_existing_response
+      from public.guest_rsvp_events e
+     where e.request_id = p_request_id
+     for update;
+
+    if not found then
+      raise exception 'The RSVP request could not be verified.';
+    end if;
+
+    if v_existing_invitation_id <> v_invitation_id
+       or v_existing_guest_id <> v_guest_id
+       or v_existing_response <> p_response then
+      return jsonb_build_object('saved', false, 'conflict', true);
+    end if;
+
     select g.rsvp_status into v_status
       from public.guests g where g.id = v_guest_id;
+
     return jsonb_build_object(
-      'saved', true, 'idempotent', true,
-      'guest_name', v_guest_name, 'rsvp_status', v_status
+      'saved', true,
+      'idempotent', true,
+      'guest_name', v_guest_name,
+      'guest_count', v_guest_count,
+      'rsvp_status', v_status
     );
   end if;
 
@@ -201,7 +227,8 @@ begin
    where id = v_guest_id;
 
   return jsonb_build_object(
-    'saved', true, 'idempotent', false,
+    'saved', true,
+    'idempotent', false,
     'guest_name', v_guest_name,
     'guest_count', v_guest_count,
     'rsvp_status', p_response
