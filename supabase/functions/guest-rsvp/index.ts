@@ -38,6 +38,12 @@ Deno.serve(async (req: Request) => {
       return jsonResponse(req, { error: "Too many RSVP attempts. Please wait 15 minutes and try again." }, 429);
     }
 
+    if (data?.conflict) {
+      return jsonResponse(req, {
+        error: "This RSVP request could not be verified. Please refresh your invitation and try again.",
+      }, 409);
+    }
+
     if (error || !data?.saved) {
       return jsonResponse(req, { error: "Your RSVP could not be saved. Please check your invitation link and try again." }, 400);
     }
