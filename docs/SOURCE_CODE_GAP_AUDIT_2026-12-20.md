@@ -80,3 +80,17 @@ This is a source inspection, not a live browser, penetration, SQL execution, or 
 ## Actions deliberately not taken
 
 No PR merge, deployment, Supabase migration, bucket creation, Edge Function deployment, secret change, paid resource creation, or production setting change was performed during this audit.
+
+
+## Follow-up correction — 27 December 2026
+
+A deeper review of the complete migration sequence corrects two findings above:
+
+- **RSVP idempotency:** The initial migration `20261119060313_guest_tokens_rsvp.sql` contains the unsafe first version. However, the later migration `20261119060356_security_hardening.sql` replaces `public.submit_guest_rsvp` with the corrected implementation: it checks the existing request's invitation, guest and response, returns `conflict: true` for mismatches, and returns idempotent success only for an exact replay. The Edge Function `supabase/functions/guest-rsvp/index.ts` already maps this conflict to HTTP 409. Therefore this is **not a missing source-code patch** in the current branch. The remaining blocker is to verify that the complete migration sequence was applied to the intended live project and run the documented concurrency/replay tests. The connected project was last observed as INACTIVE, so live status remains unverified.
+- **Legacy RLS migration:** `20261119060449_function_access_rls_tuning.sql` does not unconditionally require `mc_events` and `mc_guests`. It checks whether both legacy tables exist, skips the legacy policies when both are absent, and fails clearly if only one exists or required columns are missing. This is a deliberate compatibility guard for the current `invitations` / `guests` baseline. The live schema still needs verification before applying migrations.
+
+### Updated disposition
+
+- Remove the claim that the latest source migration sequence still has the RSVP request-ID collision defect.
+- Keep the live migration-history and end-to-end RSVP verification as release gates.
+- No SQL was executed, no migration was applied, and no Edge Function was deployed during this follow-up.
